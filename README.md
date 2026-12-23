@@ -71,7 +71,7 @@ the droplet). Without them a stream shows the layout preview only.
 ```
 DATABASE_URL              # Neon production branch
 AUTH_SECRET               # or NEXTAUTH_SECRET
-NEXTAUTH_URL              # https://sponsors.fore.tv (used in invite links)
+NEXTAUTH_URL              # https://forecloud.golf (used in invite links)
 RESEND_API_KEY            # required in production
 RESEND_FROM_EMAIL         # 'Fore.tv <noreply@fore.tv>', on a domain verified in Resend
 BLOB_READ_WRITE_TOKEN     # Vercel Blob, for uploaded graphics
