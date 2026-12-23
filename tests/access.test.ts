@@ -94,6 +94,7 @@ mock.module("@/lib/forecloud", {
         lastFailure: { reason: "encoder detail" },
       });
     },
+    forecloudPlayerUrl: async () => null,
     refreshOverlays: async (slug: string | null) => {
       refreshes.push(slug);
       return { state: "on-air" };

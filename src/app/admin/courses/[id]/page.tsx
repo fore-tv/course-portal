@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CourseFormDialog } from "../course-form-dialog";
+import { StreamFormDialog } from "../../streams/stream-form-dialog";
 import { CourseUsers } from "@/components/courses/course-users";
 import { getAdmin } from "@/lib/access";
 import { DeleteCourseButton } from "./delete-course-button";
@@ -55,13 +56,19 @@ export default async function AdminCoursePage({ params }: { params: Promise<{ id
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle>Streams</CardTitle>
+          <StreamFormDialog
+            courses={[{ id: course.id, name: course.name }]}
+            defaultCourseId={course.id}
+            trigger={<Button size="sm">Add stream</Button>}
+          />
         </CardHeader>
         <CardContent className="space-y-2">
           {courseStreams.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No streams. Assign one on the <Link href="/admin/streams" className="text-primary hover:underline">Streams</Link> page.
+              No streams yet. Add one here, or assign an existing one on the{" "}
+              <Link href="/admin/streams" className="text-primary hover:underline">Streams</Link> page.
             </p>
           ) : (
             courseStreams.map((s) => (

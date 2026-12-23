@@ -56,6 +56,23 @@ export async function forecloudFetch(
   });
 }
 
+/**
+ * The camera's own ForeCloud video (its private HLS output), if it has one.
+ * Lets an admin add a stream by camera name alone. Null when ForeCloud isn't
+ * configured, doesn't answer, or this camera only goes out elsewhere (DaCast).
+ */
+export async function forecloudPlayerUrl(slug: string): Promise<string | null> {
+  const base = process.env.FORECLOUD_URL?.replace(/\/+$/, "");
+  if (!base) return null;
+  const url = `${base}/${encodeURIComponent(slug)}-out/index.m3u8`;
+  try {
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return res.ok && (await res.text()).startsWith("#EXTM3U") ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export type RefreshResult =
   /** Not connected: saved, and ForeCloud picks it up on its next poll if it reads this stream. */
   | { state: "not-connected" }

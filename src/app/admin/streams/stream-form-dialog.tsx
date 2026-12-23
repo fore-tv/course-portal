@@ -23,10 +23,13 @@ export type CourseOption = { id: string; name: string };
 export function StreamFormDialog({
   stream,
   courses,
+  defaultCourseId = "",
   trigger,
 }: {
   stream?: AdminStream;
   courses: CourseOption[];
+  /** Preselected when adding a stream. */
+  defaultCourseId?: string;
   trigger: React.ReactNode;
 }) {
   const router = useRouter();
@@ -43,7 +46,7 @@ export function StreamFormDialog({
   function openDialog() {
     setName(stream?.name ?? "");
     setDescription(stream?.description ?? "");
-    setCourseId(stream?.courseId ?? "");
+    setCourseId(stream ? (stream.courseId ?? "") : defaultCourseId);
     setPlayerUrl(stream?.playerUrl ?? "");
     setForecloudSlug(stream?.forecloudSlug ?? "");
     setDacastContentId(stream?.dacastContentId ?? "");
@@ -104,17 +107,6 @@ export function StreamFormDialog({
             <Input id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="playerUrl">Player URL</Label>
-            <Input
-              id="playerUrl"
-              type="url"
-              placeholder="https://iframe.dacast.com/live/…"
-              value={playerUrl}
-              onChange={(e) => setPlayerUrl(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">DaCast or YouTube link, or an HLS .m3u8. What the course watches.</p>
-          </div>
-          <div className="space-y-2">
             <Label htmlFor="forecloudSlug">ForeCloud camera</Label>
             <Input
               id="forecloudSlug"
@@ -124,6 +116,18 @@ export function StreamFormDialog({
               value={forecloudSlug}
               onChange={(e) => setForecloudSlug(e.target.value)}
             />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="playerUrl">Player URL</Label>
+            <Input
+              id="playerUrl"
+              type="url"
+              placeholder="https://iframe.dacast.com/live/…"
+              value={playerUrl}
+              onChange={(e) => setPlayerUrl(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">What the course watches: a DaCast or YouTube link, or an HLS .m3u8. Leave blank to use the ForeCloud
+              camera&apos;s own video, if it has any.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="dacastContentId">DaCast channel id</Label>
