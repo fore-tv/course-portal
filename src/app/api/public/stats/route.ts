@@ -5,14 +5,13 @@ import { fetchPublicStats, type PublicStats } from "@/lib/dacast-stats";
 // Only totals leave this route; the DaCast key stays on the server.
 //
 // Not prerendered (a DaCast hiccup during a deploy must not fail the build).
-// Vercel's CDN caches the answer for an hour via Cache-Control instead.
+// Vercel's CDN caches the answer for five minutes via Cache-Control instead.
 export const dynamic = "force-dynamic";
 
-const HOUR = 3600;
 const PUBLIC_HEADERS = {
   // Same answer for everyone and nothing private in it.
   "Access-Control-Allow-Origin": "*",
-  "Cache-Control": `public, max-age=300, s-maxage=${HOUR}, stale-while-revalidate=86400`,
+  "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
 };
 
 // Last good answer in this server instance, served if DaCast fails.
@@ -30,7 +29,7 @@ export async function GET() {
     console.error("public stats:", err instanceof Error ? err.message : err);
     if (lastGood) {
       return NextResponse.json(lastGood, {
-        headers: { ...PUBLIC_HEADERS, "Cache-Control": "public, max-age=60, s-maxage=300" },
+        headers: { ...PUBLIC_HEADERS, "Cache-Control": "public, max-age=0, s-maxage=60" },
       });
     }
     // The counter on the site falls back to its saved number.

@@ -47,7 +47,7 @@ export async function ViewersSection({ stream, days, isAdmin }: { stream: Stream
     <div className="space-y-4">
       <div className="flex flex-wrap gap-8">
         <Stat label="Plays" value={plays.toLocaleString("en-US")} note="Someone pressed play" />
-        <Stat label="Viewers" value={visitors.toLocaleString("en-US")} note="Unique per day, summed" />
+        <Stat label="Impressions" value={visitors.toLocaleString("en-US")} note="Player loads" />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
@@ -55,8 +55,8 @@ export async function ViewersSection({ stream, days, isAdmin }: { stream: Stream
           <BarChart label="Plays per day" bars={daily.map((d) => ({ date: d.date, value: d.plays }))} />
         </div>
         <div>
-          <h3 className="mb-1 text-sm font-medium">Viewers per day</h3>
-          <BarChart label="Unique viewers per day" bars={daily.map((d) => ({ date: d.date, value: d.visitors }))} />
+          <h3 className="mb-1 text-sm font-medium">Impressions per day</h3>
+          <BarChart label="Impressions per day" bars={daily.map((d) => ({ date: d.date, value: d.visitors }))} />
         </div>
       </div>
     </div>

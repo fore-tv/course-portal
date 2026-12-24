@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isTestChannel, summarize } from "@/lib/dacast-stats";
+import { fetchChannelDaily, fetchPublicStats, isTestChannel, summarize } from "@/lib/dacast-stats";
 
 const now = new Date("2026-12-05T20:00:00Z");
 
@@ -42,4 +42,19 @@ test("only channels named as tests are skipped", () => {
   assert.ok(isTestChannel({ id: 1, title: "Forecloud Test" }));
   assert.ok(!isTestChannel({ id: 1, title: "Live streaming channel 1" }));
   assert.ok(!isTestChannel({ id: 1, title: "Contest Day Pro-Am" }));
+});
+
+test("both analytics queries include the last day across a UTC year boundary", async (t) => {
+  const queries: URL[] = [];
+  t.mock.method(globalThis, "fetch", async (input: string | URL) => {
+    const url = new URL(input);
+    if (url.pathname === "/v2/channel") return Response.json([{ id: "course" }]);
+    queries.push(url);
+    return Response.json([{ datetime: "2026-12-31 17:00:00", hits: 4, visitors: 9 }]);
+  });
+  const total = await fetchPublicStats("mock", new Date("2026-12-31T18:00:00Z"));
+  const daily = await fetchChannelDaily("mock", "course", ["2026-12-31"]);
+  assert.equal(total.plays, 4);
+  assert.equal(daily[0]?.plays, 4);
+  assert.deepEqual(queries.map((url) => url.searchParams.get("enddate")), ["2027-01-01", "2027-01-01"]);
 });

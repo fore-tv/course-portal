@@ -1,10 +1,7 @@
 // Lifetime livestream numbers from DaCast, for the public counter on www.fore.tv.
 //
-// DaCast's analytics API only exposes one dataset for channels:
-// visitorsperperiod, which returns { datetime, hits, visitors } rows.
-// "hits" are plays (someone pressed play). "visitors" are unique viewers per
-// bucket; DaCast buckets long ranges by month, so a viewer who comes back next
-// month counts again. Plays is the honest lifetime number, so it's the headline.
+// https://docs.dacast.com/docs/analytics maps hits to plays and visitors
+// to impressions. Keep the legacy public "viewers" field for compatibility.
 
 const API = "https://developer.dacast.com/v2";
 
@@ -66,6 +63,13 @@ export function summarize(
   return { plays, viewers, channels, since, updatedAt: now.toISOString() };
 }
 
+// Dacast can exclude a date-only enddate. Include the entire last UTC day.
+function exclusiveEnd(day: string): string {
+  const end = new Date(day + "T00:00:00Z");
+  end.setUTCDate(end.getUTCDate() + 1);
+  return end.toISOString().slice(0, 10);
+}
+
 // Fetches everything from DaCast. Throws if the channel list can't be read, so
 // the caller can keep serving the last good numbers instead of a zero.
 export async function fetchPublicStats(apiKey: string, now: Date = new Date()): Promise<PublicStats> {
@@ -74,7 +78,7 @@ export async function fetchPublicStats(apiKey: string, now: Date = new Date()): 
   if (!list.ok) throw new Error(`DaCast channel list failed: ${list.status}`);
   const channels = rowsOf(await list.json()) as unknown as DacastChannel[];
 
-  const enddate = now.toISOString().slice(0, 10);
+  const enddate = exclusiveEnd(now.toISOString().slice(0, 10));
   const perChannel = await Promise.all(
     channels.filter((c) => !isTestChannel(c)).map(async (channel) => {
       const url = new URL(`${API}/analytics/channel/${encodeURIComponent(String(channel.id))}/visitorsperperiod`);
@@ -143,7 +147,7 @@ export async function fetchChannelDaily(apiKey: string, contentId: string, days:
 
   const url = new URL(`${API}/analytics/channel/${encodeURIComponent(contentId)}/visitorsperperiod`);
   url.searchParams.set("startdate", days[0]!);
-  url.searchParams.set("enddate", days.at(-1)!);
+  url.searchParams.set("enddate", exclusiveEnd(days.at(-1)!));
   const res = await fetch(url, {
     headers: { "X-Api-Key": apiKey, "X-Format": "default", Accept: "application/json" },
     cache: "no-store",
